@@ -1,0 +1,18 @@
+[build]
+target = "x86_64-unknown-uefi"
+rustflags = ["-Cforce-unwind-tables", "-Cforce-frame-pointers", "-Cno-redzone"]
+
+[unstable]
+build-std = ["core", "compiler_builtins", "alloc", "panic_abort"]
+build-std-features = ["compiler-builtins-mem"]
+
+[target.'cfg(target_os = "uefi")']
+runner = "bash scripts/launch_qemu.sh"
+
+
+# ソースコードのビルド
+# cargo build --target x86_64-unknown-uefi
+# ビルド成果物を EFI ブート可能な形に配置
+# cp target/x86_64-unknown-uefi/debug/wasabi.efi mnt/EFI/BOOT/BOOTX64.EFI
+# QEMU で起動 (bios オプションで OVMF のファームウェアを指定、drive オプションで EFI ブート可能な FAT イメージを指定)
+# qemu-system-x86_64 -bios third_party/ovmf/RELEASEX64_OVMF.fd -drive format=raw,file=fat:rw:mnt
